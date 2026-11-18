@@ -68,5 +68,14 @@ for claude_dir in $HOME/.claude $HOME/.claude-fbg; do
     done
 done
 
+# Nautilus (GNOME Files) context menu extensions
+echo "Created symbolic links to nautilus extensions"
+mkdir -p $HOME/.local/share/nautilus-python/extensions
+for extension in $DOTFILES/desktop/nautilus-extensions/*.py; do
+    name=$(basename "$extension")
+    rm -f "$HOME/.local/share/nautilus-python/extensions/$name"
+    ln -s "$extension" "$HOME/.local/share/nautilus-python/extensions/$name"
+done
+
 # Add profile and bashrc updates to the current terminal session
 source ~/.bashrc
