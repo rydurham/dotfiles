@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# Reloads the shell profile in your CURRENT shell.
+# Must be sourced, not executed, or the changes won't stick:
+#   source reload
+
+DOTFILES=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+source "$DOTFILES/.bash_profile"
