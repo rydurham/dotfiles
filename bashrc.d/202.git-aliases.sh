@@ -20,3 +20,4 @@ git_purge() {
 alias gs='git status --short --branch'
 alias gba=list_all_branches
 alias gp=git_purge
+alias wrap=thats-a-wrap.sh
