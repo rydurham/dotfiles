@@ -49,87 +49,16 @@ php8.4() {
 }
 
 
-if [ -d "/home/ryan/Workbench/stagerightlabs.com" ] ; then
-    srl_ops() {
-        cd /home/ryan/Workbench/stagerightlabs.com
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-    alias srl=srl_ops
-fi
+# Run a project's helper script from its root, defaulting to `ps`
+project_run() {
+    (cd "$1" || exit; cmd=$2; shift 2; "$cmd" "${@:-ps}")
+}
 
-if [ -d "/home/ryan/Workbench/sidekick" ] ; then
-    sidekick_ops() {
-        cd /home/ryan/Workbench/sidekick
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-    alias sk=sidekick_ops
-fi
-
-if [ -d "/home/ryan/Workbench/firebrand/eoa" ] ; then
-    eoa_ops() {
-        cd /home/ryan/Workbench/firebrand/eoa
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-    alias eoa=eoa_ops
-fi
-
-if [ -d "/home/ryan/Workbench/firebrand/eoa-vermeer" ] ; then
-    eoa_vermeer() {
-        cd /home/ryan/Workbench/firebrand/eoa-vermeer
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-    alias ver=eoa_vermeer
-fi
-
-if [ -d "/home/ryan/Workbench/phylos/ops/phylosbio.test" ] ; then
-    phylops() {
-        cd /home/ryan/Workbench/phylos/ops/phylosbio.test
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-    alias ph=phylops
-fi
-
-if [ -d "/home/ryan/Workbench/relay" ] ; then
-    relay() {
-        cd /home/ryan/Workbench/relay
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-fi
-
-if [ -d "/home/ryan/Workbench/imintothisplace" ] ; then
-    abc() {
-        cd /home/ryan/Workbench/imintothisplace
-        vendor/bin/sail ${*:-ps}
-        cd $OLDPWD
-    }
-fi
-
-if [ -d "/home/ryan/Workbench/penelope" ] ; then
-    penny() {
-        cd /home/ryan/Workbench/penelope
-        vendor/bin/sail ${*:-ps}
-        cd $OLDPWD
-    }
-fi
-
-if [ -d "/home/ryan/Workbench/stardust" ] ; then
-    sd() {
-        cd /home/ryan/Workbench/stardust
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-fi
-
-if [ -d "/home/ryan/Workbench/ryandurham.com" ] ; then
-    rcd() {
-        cd /home/ryan/Workbench/ryandurham.com
-        ./ops.sh ${*:-ps}
-        cd $OLDPWD
-    }
-fi
+[ -d ~/Workbench/stagerightlabs.com ] && alias srl='project_run ~/Workbench/stagerightlabs.com ./ops.sh'
+[ -d ~/Workbench/firebrand/eoa ] && alias eoa='project_run ~/Workbench/firebrand/eoa ./ops.sh'
+[ -d ~/Workbench/firebrand/eoa-vermeer ] && alias ver='project_run ~/Workbench/firebrand/eoa-vermeer ./ops.sh'
+[ -d ~/Workbench/phylos/ops/phylosbio.test ] && alias ph='project_run ~/Workbench/phylos/ops/phylosbio.test ./ops.sh'
+[ -d ~/Workbench/relay ] && alias relay='project_run ~/Workbench/relay ./ops.sh'
+[ -d ~/Workbench/imintothisplace ] && alias abc='project_run ~/Workbench/imintothisplace vendor/bin/sail'
+[ -d ~/Workbench/ryandurham.com ] && alias rcd='project_run ~/Workbench/ryandurham.com ./ops.sh'
+[ -d ~/Workbench/homebase ] && alias hb='project_run ~/Workbench/homebase ./ops.sh'
