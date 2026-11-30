@@ -9,7 +9,7 @@ Edit an existing plan in place so it stays accurate and executable. Follow the s
 
 ## Before updating
 
-1. Locate the plan. Use the path the user gave, otherwise look in `~/Markdown` (or `plansDirectory`) for the most recent file matching the repo and topic. If more than one candidate fits, ask which.
+1. Locate the plan. Use the path the user gave, otherwise search `~/Markdown` and all its subfolders, skipping hidden ones (`find ~/Markdown -name '*.md' -not -path '*/.*'`), plus `plansDirectory` if it is somewhere else. Pick the most recent file matching the repo and topic, judging by filename, folder, and contents. Check the root too, since older plans may not have been filed. If more than one candidate fits, ask which.
 2. Read the whole plan before touching it.
 3. If the update depends on the state of the code (progress, drift, "is this done?"), read the relevant code and `git log`/`git status` rather than trusting memory or the plan's own claims.
 
@@ -29,6 +29,6 @@ Edit an existing plan in place so it stays accurate and executable. Follow the s
 
 ## Output
 
-Save in place. Give the user the path and a short summary of what changed (steps added, removed, completed, renumbered; questions resolved). Do not paste the whole plan back into chat.
+Save in place; don't move or rename the file unless asked. Give the user the path and a short summary of what changed (steps added, removed, completed, renumbered; questions resolved). Do not paste the whole plan back into chat.
 
 In plan mode, update the plan file and present it through `ExitPlanMode`.

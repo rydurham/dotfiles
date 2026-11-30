@@ -37,6 +37,14 @@ Use these sections, omitting any that don't apply:
 
 ## Output
 
-Save the plan as markdown in `~/Markdown` (unless told otherwise) with a descriptive kebab-case filename using a short name for the repo as the first word in the file name. Give the user the path and a two-line summary. Do not paste the whole plan back into chat.
+Save the plan as markdown under `~/Markdown` (unless told otherwise) with a descriptive kebab-case filename using a short name for the repo as the first word in the file name.
+
+To choose the folder, list the existing ones (`find ~/Markdown -type d -not -path '*/.*'`):
+
+- Use the folder named for the repo or project, or the one already holding its plans. Use a nested folder only if it clearly matches the topic.
+- If none matches, save to the root of `~/Markdown`. Don't create a folder unless asked.
+- If more than one fits equally well, ask which.
+
+Give the user the full path and a two-line summary. Do not paste the whole plan back into chat.
 
 In plan mode, write the plan to the plan file (`plansDirectory`) instead of `~/Markdown`, and present it through `ExitPlanMode`. The structure and style rules above still apply.

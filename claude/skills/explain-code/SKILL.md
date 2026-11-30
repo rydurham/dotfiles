@@ -36,4 +36,10 @@ For overviews of a repo, module, or large file, cover only what applies:
 
 ## Output
 
-Answer in chat. Keep it as short as the question allows, with short snippets only when they clarify something that prose can't. If the user asks for the summary as a document, save it as markdown in `~/Markdown` (unless told otherwise) with a descriptive kebab-case filename starting with a short repo name, and give the path with a two-line summary instead of pasting it back.
+Answer in chat. Keep it as short as the question allows, with short snippets only when they clarify something that prose can't. If the user asks for the summary as a document, save it as markdown under `~/Markdown` (unless told otherwise) with a descriptive kebab-case filename starting with a short repo name, and give the full path with a two-line summary instead of pasting it back.
+
+To choose the folder, list the existing ones (`find ~/Markdown -type d -not -path '*/.*'`):
+
+- Use the folder named for the repo or project, or the one already holding its documents. Use a nested folder only if it clearly matches the topic.
+- If none matches, save to the root of `~/Markdown`. Don't create a folder unless asked.
+- If more than one fits equally well, ask which.
