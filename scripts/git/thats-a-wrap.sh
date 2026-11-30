@@ -12,24 +12,31 @@
 #   ## Testing
 #   Stays on the pull request only.
 #
-# Shows the message and asks for confirmation before merging. Refuses to merge
-# if the PR is not open, is a draft or has conflicts, if the opening of the
-# description is empty, or if commits are pushed after the preview.
+# Shows the message and asks for confirmation before merging, unless -y is
+# given. Refuses to merge if the PR is not open, is a draft or has conflicts, if
+# the opening of the description is empty, or if commits are pushed after the
+# preview.
 # Needs gh and jq.
 #
-# Usage: thats-a-wrap.sh [-n] [<number> | <url> | <branch>]
+# Usage: thats-a-wrap.sh [-n] [-y] [<number> | <url> | <branch>]
 #   With no argument, uses the pull request for the current branch.
-#   -n, --dry-run  Print the commit message and exit.
+#   -n, --dry-run  Print the commit message and exit. Takes priority over -y.
+#   -y, --yes      Merge without asking for confirmation.
 
 set -euo pipefail
 
 dry_run=0
+assume_yes=0
 target=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -n|--dry-run)
             dry_run=1
+            shift
+            ;;
+        -y|--yes)
+            assume_yes=1
             shift
             ;;
         -h|--help)
@@ -146,11 +153,13 @@ fi
 
 [[ -z "$problem" ]] || { echo "Not merging: $problem." >&2; exit 1; }
 
-reply=""
-read -r -p "Squash-merge #$number into $base? [y/N] " reply || true
-if [[ ! "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
-    echo "Not merged."
-    exit 1
+if [[ $assume_yes -eq 0 ]]; then
+    reply=""
+    read -r -p "Squash-merge #$number into $base? [y/N] " reply || true
+    if [[ ! "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+        echo "Not merged."
+        exit 1
+    fi
 fi
 
 printf '%s\n' "$body" | gh pr merge "$url" --squash \
