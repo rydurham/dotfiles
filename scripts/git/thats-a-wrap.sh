@@ -242,7 +242,10 @@ if [[ -z "$body" ]]; then
     exit 1
 fi
 
-printf '%s\n\n----------\n%s\n\n%s\n----------\n\n' "$url" "$subject" "$body"
+# The editor shows the message itself, so only print it when there is no editor
+if [[ $dry_run -eq 1 || $assume_yes -eq 1 ]]; then
+    printf '%s\n\n----------\n%s\n\n%s\n----------\n\n' "$url" "$subject" "$body"
+fi
 
 state=$(jq -r .state <<< "$pr")
 # Ask about the pull request's repository, which may not be the current one
