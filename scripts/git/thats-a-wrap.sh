@@ -14,8 +14,15 @@
 #
 # Shows the message and asks for confirmation before merging, unless -y is
 # given. Refuses to merge if the PR is not open, is a draft or has conflicts, if
-# the opening of the description is empty, or if commits are pushed after the
-# preview.
+# any CI check is pending, failed or cancelled, if the repository does not allow
+# squash merging, if the opening of the description is empty, or if commits are
+# pushed after the preview. A PR with no CI checks is not blocked.
+#
+# After merging, if the current directory is a checkout of the PR's repository,
+# switches to the base branch, fast-forwards it and deletes the local copy of the
+# merged branch. The branch is kept if it has commits that are not in the PR, or
+# if it is main, master or the default branch. Cleanup problems are reported but
+# do not change the exit status.
 # Needs gh and jq.
 #
 # Usage: thats-a-wrap.sh [-n] [-y] [<number> | <url> | <branch>]
@@ -109,7 +116,86 @@ opening_section() {
 
 fetch_pr() {
     gh pr view ${target[@]+"${target[@]}"} \
-        --json number,title,body,url,state,isDraft,mergeable,baseRefName,headRefOid
+        --json number,title,body,url,state,isDraft,mergeable,baseRefName,headRefName,headRefOid
+}
+
+# ci_problem: print why the checks on the pull request block a merge. Prints
+# nothing if they all passed or were skipped, or if there are none.
+ci_problem() {
+    local checks
+    if ! checks=$(gh pr checks "$url" --json name,bucket 2>&1); then
+        # gh treats a pull request without any checks as an error
+        [[ "$checks" == *"no checks reported"* ]] ||
+            echo "the CI status could not be read: $checks"
+        return
+    fi
+    jq -r '
+        def names(f): [.[] | select(f) | .name] | join(", ");
+        names(.bucket == "fail" or .bucket == "cancel") as $failed
+        | names(.bucket | IN("pass", "skipping", "fail", "cancel") | not) as $pending
+        | if $failed != "" then "CI failed: \($failed)"
+          elif $pending != "" then "CI is pending: \($pending)"
+          else empty end
+    ' <<< "$checks"
+}
+
+# find_remote: print the name of the git remote for the PR's repository.
+find_remote() {
+    local slug name address
+    slug=${url%/pull/*}
+    slug=${slug#*://*/}
+    for name in $(git remote); do
+        address=$(git remote get-url "$name")
+        address=${address%/}
+        address=${address%.git}
+        # Match on owner/repo only, so that SSH host aliases work
+        if [[ "${address,,}" == *[:/]"${slug,,}" ]]; then
+            echo "$name"
+            return
+        fi
+    done
+    return 1
+}
+
+# clean_up: switch to the base branch, update it and delete the local copy of the
+# merged branch. The merge has already happened, so failures are only reported.
+clean_up() {
+    local remote default
+    if [[ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" != "true" ]] ||
+        ! remote=$(find_remote); then
+        echo "Not in a checkout of this repository; no local cleanup."
+        return
+    fi
+
+    git fetch --quiet "$remote" ||
+        { echo "Could not fetch from $remote; no local cleanup." >&2; return; }
+
+    if git show-ref --verify --quiet "refs/heads/$base"; then
+        git switch "$base"
+    else
+        git switch -c "$base" --track "$remote/$base"
+    fi || { echo "Could not switch to $base; no local cleanup." >&2; return; }
+
+    git merge --ff-only "$remote/$base" ||
+        echo "Could not fast-forward $base; update it by hand." >&2
+
+    git show-ref --verify --quiet "refs/heads/$branch" || return 0
+    default=$(git symbolic-ref --quiet --short "refs/remotes/$remote/HEAD") || default=""
+    case "$branch" in
+        "$base"|main|master|"${default#"$remote/"}") return 0 ;;
+    esac
+
+    # The PR head may be missing locally if someone else pushed to the branch
+    git cat-file -e "$head^{commit}" 2>/dev/null ||
+        git fetch --quiet "$remote" "refs/pull/$number/head" || true
+
+    # A squash merge leaves the branch looking unmerged to git, so compare it
+    # with the PR head before forcing the delete
+    if git merge-base --is-ancestor "refs/heads/$branch" "$head" 2>/dev/null; then
+        git branch -D "$branch" || echo "Could not delete $branch." >&2
+    else
+        echo "Keeping $branch: it has commits that are not in the pull request." >&2
+    fi
 }
 
 pr=$(fetch_pr)
@@ -125,6 +211,7 @@ number=$(jq -r .number <<< "$pr")
 url=$(jq -r .url <<< "$pr")
 base=$(jq -r .baseRefName <<< "$pr")
 head=$(jq -r .headRefOid <<< "$pr")
+branch=$(jq -r .headRefName <<< "$pr")
 subject="$(jq -r .title <<< "$pr") (#$number)"
 body=$(jq -r '.body // ""' <<< "$pr" | opening_section)
 
@@ -137,6 +224,8 @@ fi
 printf '%s\n\n----------\n%s\n\n%s\n----------\n\n' "$url" "$subject" "$body"
 
 state=$(jq -r .state <<< "$pr")
+# Ask about the pull request's repository, which may not be the current one
+squash_allowed=$(gh repo view "${url%/pull/*}" --json squashMergeAllowed --jq .squashMergeAllowed)
 problem=""
 if [[ "$state" != "OPEN" ]]; then
     problem="the pull request is ${state,,}"
@@ -144,7 +233,10 @@ elif [[ "$(jq -r .isDraft <<< "$pr")" == "true" ]]; then
     problem="the pull request is a draft"
 elif [[ "$(jq -r .mergeable <<< "$pr")" == "CONFLICTING" ]]; then
     problem="the pull request has conflicts with $base"
+elif [[ "$squash_allowed" != "true" ]]; then
+    problem="the repository does not allow squash merging"
 fi
+[[ -n "$problem" ]] || problem=$(ci_problem)
 
 if [[ $dry_run -eq 1 ]]; then
     [[ -z "$problem" ]] || echo "Note: this would not merge because $problem." >&2
@@ -160,7 +252,18 @@ if [[ $assume_yes -eq 0 ]]; then
         echo "Not merged."
         exit 1
     fi
+    # Checks can start or change while the prompt is waiting
+    problem=$(ci_problem)
+    [[ -z "$problem" ]] || { echo "Not merging: $problem." >&2; exit 1; }
 fi
 
 printf '%s\n' "$body" | gh pr merge "$url" --squash \
     --subject "$subject" --body-file - --match-head-commit "$head"
+
+# gh also succeeds when it only queues the pull request for merging
+if [[ "$(gh pr view "$url" --json state --jq .state)" != "MERGED" ]]; then
+    echo "#$number is not confirmed as merged; no local cleanup." >&2
+    exit 0
+fi
+
+clean_up
