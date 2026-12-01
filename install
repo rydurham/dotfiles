@@ -32,6 +32,13 @@ echo "Created symbolic link to helix config"
 rm -rf $HOME/.config/helix
 ln -s $DOTFILES/helix $HOME/.config/helix
 
+# Lazygit config
+# Link only the file, so anything else lazygit writes there stays out of the repo
+echo "Created symbolic link to lazygit config"
+mkdir -p $HOME/.config/lazygit
+rm -f $HOME/.config/lazygit/config.yml
+ln -s $DOTFILES/lazygit/config.yml $HOME/.config/lazygit/config.yml
+
 # Tmux
 echo "Created symbolic link to tmux config"
 rm -rf $HOME/.tmux.conf
