@@ -9,5 +9,5 @@ customCommands:
     context: "localBranches"
     description: "Squash-merge this branch's PR (wrap)"
     command: "thats-a-wrap.sh {{.SelectedLocalBranch.Name | quote}}"
-    # Hand over the terminal to show the preview and the confirmation prompt
+    # Hand over the terminal to show the preview and open the editor
     output: terminal

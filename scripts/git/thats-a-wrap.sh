@@ -12,8 +12,10 @@
 #   ## Testing
 #   Stays on the pull request only.
 #
-# Shows the message and asks for confirmation before merging, unless -y is
-# given. Refuses to merge if the PR is not open, is a draft or has conflicts, if
+# Opens the message in $VISUAL or $EDITOR (vi if neither is set) before merging,
+# unless -y is given. The first line is the commit subject and the rest is the
+# body. Saving the file confirms the merge with the edited message; closing the
+# editor without saving cancels it. Refuses to merge if the PR is not open, is a draft or has conflicts, if
 # any CI check is pending, failed or cancelled, if the repository does not allow
 # squash merging, if the opening of the description is empty, or if commits are
 # pushed after the preview. A PR with no CI checks is not blocked.
@@ -22,13 +24,15 @@
 # switches to the base branch, fast-forwards it and deletes the local copy of the
 # merged branch. The branch is kept if it has commits that are not in the PR, or
 # if it is main, master or the default branch. Cleanup problems are reported but
-# do not change the exit status.
+# do not change the exit status. Uncommitted changes can stop the switch, so the
+# script warns about them before merging, and if the switch fails it says that the
+# merge went through and how to finish the cleanup by hand.
 # Needs gh and jq.
 #
 # Usage: thats-a-wrap.sh [-n] [-y] [<number> | <url> | <branch>]
 #   With no argument, uses the pull request for the current branch.
 #   -n, --dry-run  Print the commit message and exit. Takes priority over -y.
-#   -y, --yes      Merge without asking for confirmation.
+#   -y, --yes      Merge with the message as it is, without opening the editor.
 
 set -euo pipefail
 
@@ -174,7 +178,12 @@ clean_up() {
         git switch "$base"
     else
         git switch -c "$base" --track "$remote/$base"
-    fi || { echo "Could not switch to $base; no local cleanup." >&2; return; }
+    fi || {
+        echo "The pull request is merged; only the local cleanup was skipped." >&2
+        echo "Could not switch to $base. To finish by hand, commit or stash your changes, then run:" >&2
+        echo "  git switch $base && git merge --ff-only $remote/$base && git branch -D $branch" >&2
+        return
+    }
 
     git merge --ff-only "$remote/$base" ||
         echo "Could not fast-forward $base; update it by hand." >&2
@@ -196,6 +205,17 @@ clean_up() {
     else
         echo "Keeping $branch: it has commits that are not in the pull request." >&2
     fi
+}
+
+# dirty_tree_note: print a warning if uncommitted changes could stop the cleanup
+# after the merge from switching to the base branch. Prints nothing otherwise.
+dirty_tree_note() {
+    [[ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" == "true" ]] || return 0
+    find_remote >/dev/null || return 0
+    [[ "$(git branch --show-current)" != "$base" ]] || return 0
+    [[ -n "$(git status --porcelain --untracked-files=no)" ]] || return 0
+    echo "Note: you have uncommitted changes, which can stop the switch to $base after the merge."
+    echo "The merge will still go ahead; you may need to finish the cleanup by hand."
 }
 
 pr=$(fetch_pr)
@@ -245,14 +265,35 @@ fi
 
 [[ -z "$problem" ]] || { echo "Not merging: $problem." >&2; exit 1; }
 
+dirty_tree_note
+
 if [[ $assume_yes -eq 0 ]]; then
-    reply=""
-    read -r -p "Squash-merge #$number into $base? [y/N] " reply || true
-    if [[ ! "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
-        echo "Not merged."
+    editor=${VISUAL:-${EDITOR:-vi}}
+    message_file=$(mktemp --suffix=.md)
+    trap 'rm -f "$message_file"' EXIT
+    printf '%s\n\n%s\n' "$subject" "$body" > "$message_file"
+    # Start from an old timestamp, so that any save counts as a change, even one
+    # that writes the same text
+    touch -d '2000-01-01' "$message_file"
+    before=$(stat -c %.9Y "$message_file")
+
+    if ! sh -c "$editor \"\$1\"" sh "$message_file"; then
+        echo "The editor failed. Not merged." >&2
         exit 1
     fi
-    # Checks can start or change while the prompt is waiting
+    if [[ "$(stat -c %.9Y "$message_file")" == "$before" ]]; then
+        echo "Not saved. Not merged."
+        exit 1
+    fi
+
+    subject=$(head -n 1 "$message_file")
+    body=$(tail -n +2 "$message_file" | sed '/./,$!d')
+    if [[ -z "${subject//[[:space:]]/}" ]]; then
+        echo "Not merging: the commit subject is empty." >&2
+        exit 1
+    fi
+
+    # Checks can start or change while the editor is open
     problem=$(ci_problem)
     [[ -z "$problem" ]] || { echo "Not merging: $problem." >&2; exit 1; }
 fi
