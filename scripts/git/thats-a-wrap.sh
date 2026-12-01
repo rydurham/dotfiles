@@ -279,7 +279,7 @@ else
     trap 'rm -f "$message_file"' EXIT
     # The editor takes over the terminal, so a warning has to be in the file to
     # be seen. Lines starting with "# wrap: " are removed after the editor closes.
-    [[ -z "$note" ]] || sed 's/^/# wrap: /' <<< "$note" > "$message_file"
+    [[ -z "$note" ]] || { sed 's/^/# wrap: /' <<< "$note"; echo; } > "$message_file"
     printf '%s\n\n%s\n' "$subject" "$body" >> "$message_file"
     # Start from an old timestamp, so that any save counts as a change, even one
     # that writes the same text
@@ -295,7 +295,8 @@ else
         exit 1
     fi
 
-    edited=$(grep -v '^# wrap: ' "$message_file" || true)
+    # Also drop the blank line that separated the warning from the subject
+    edited=$(grep -v '^# wrap: ' "$message_file" | sed '/./,$!d' || true)
     subject=$(head -n 1 <<< "$edited")
     body=$(tail -n +2 <<< "$edited" | sed '/./,$!d')
     if [[ -z "${subject//[[:space:]]/}" ]]; then
