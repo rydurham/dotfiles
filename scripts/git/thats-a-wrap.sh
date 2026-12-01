@@ -14,7 +14,8 @@
 #
 # Opens the message in $VISUAL or $EDITOR (vi if neither is set) before merging,
 # unless -y is given. The first line is the commit subject and the rest is the
-# body. Saving the file confirms the merge with the edited message; closing the
+# body. A warning about uncommitted changes goes at the top of the file, in lines
+# starting with "# wrap: " that are removed afterwards. Saving the file confirms the merge with the edited message; closing the
 # editor without saving cancels it. Refuses to merge if the PR is not open, is a draft or has conflicts, if
 # any CI check is pending, failed or cancelled, if the repository does not allow
 # squash merging, if the opening of the description is empty, or if commits are
@@ -265,13 +266,18 @@ fi
 
 [[ -z "$problem" ]] || { echo "Not merging: $problem." >&2; exit 1; }
 
-dirty_tree_note
+note=$(dirty_tree_note)
 
-if [[ $assume_yes -eq 0 ]]; then
+if [[ $assume_yes -eq 1 ]]; then
+    [[ -z "$note" ]] || echo "$note"
+else
     editor=${VISUAL:-${EDITOR:-vi}}
     message_file=$(mktemp --suffix=.md)
     trap 'rm -f "$message_file"' EXIT
-    printf '%s\n\n%s\n' "$subject" "$body" > "$message_file"
+    # The editor takes over the terminal, so a warning has to be in the file to
+    # be seen. Lines starting with "# wrap: " are removed after the editor closes.
+    [[ -z "$note" ]] || sed 's/^/# wrap: /' <<< "$note" > "$message_file"
+    printf '%s\n\n%s\n' "$subject" "$body" >> "$message_file"
     # Start from an old timestamp, so that any save counts as a change, even one
     # that writes the same text
     touch -d '2000-01-01' "$message_file"
@@ -286,8 +292,9 @@ if [[ $assume_yes -eq 0 ]]; then
         exit 1
     fi
 
-    subject=$(head -n 1 "$message_file")
-    body=$(tail -n +2 "$message_file" | sed '/./,$!d')
+    edited=$(grep -v '^# wrap: ' "$message_file" || true)
+    subject=$(head -n 1 <<< "$edited")
+    body=$(tail -n +2 <<< "$edited" | sed '/./,$!d')
     if [[ -z "${subject//[[:space:]]/}" ]]; then
         echo "Not merging: the commit subject is empty." >&2
         exit 1
