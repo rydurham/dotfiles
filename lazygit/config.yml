@@ -1,0 +1,13 @@
+# Only settings that differ from the defaults. See `lazygit --config` for the
+# full list.
+
+os:
+  editPreset: "helix (hx)"
+
+customCommands:
+  - key: "<ctrl+g>"
+    context: "localBranches"
+    description: "Squash-merge this branch's PR (wrap)"
+    command: "thats-a-wrap.sh {{.SelectedLocalBranch.Name | quote}}"
+    # Hand over the terminal to show the preview and the confirmation prompt
+    output: terminal
