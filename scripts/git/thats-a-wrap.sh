@@ -16,7 +16,8 @@
 # unless -y is given. The first line is the commit subject and the rest is the
 # body. A warning about uncommitted changes goes at the top of the file, in lines
 # starting with "# wrap: " that are removed afterwards. Saving the file confirms the merge with the edited message; closing the
-# editor without saving cancels it. Refuses to merge if the PR is not open, is a draft or has conflicts, if
+# editor without saving cancels it. If the subject was edited, the pull request
+# title is updated to match, without the trailing " (#number)". Refuses to merge if the PR is not open, is a draft or has conflicts, if
 # any CI check is pending, failed or cancelled, if the repository does not allow
 # squash merging, if the opening of the description is empty, or if commits are
 # pushed after the preview. A PR with no CI checks is not blocked.
@@ -233,7 +234,8 @@ url=$(jq -r .url <<< "$pr")
 base=$(jq -r .baseRefName <<< "$pr")
 head=$(jq -r .headRefOid <<< "$pr")
 branch=$(jq -r .headRefName <<< "$pr")
-subject="$(jq -r .title <<< "$pr") (#$number)"
+title=$(jq -r .title <<< "$pr")
+subject="$title (#$number)"
 body=$(jq -r '.body // ""' <<< "$pr" | opening_section)
 
 if [[ -z "$body" ]]; then
@@ -303,6 +305,8 @@ else
         echo "Not merging: the commit subject is empty." >&2
         exit 1
     fi
+    # The pull request title follows the edited subject, without the number
+    title=${subject% (#$number)}
 
     # Checks can start or change while the editor is open
     problem=$(ci_problem)
@@ -311,6 +315,13 @@ fi
 
 printf '%s\n' "$body" | gh pr merge "$url" --squash \
     --subject "$subject" --body-file - --match-head-commit "$head"
+
+# Keep the pull request title in line with an edited subject. Failing to do so
+# is only reported, because the merge has already happened.
+if [[ "$title" != "$(jq -r .title <<< "$pr")" ]]; then
+    gh pr edit "$url" --title "$title" >/dev/null ||
+        echo "Could not update the title of #$number." >&2
+fi
 
 # gh also succeeds when it only queues the pull request for merging
 if [[ "$(gh pr view "$url" --json state --jq .state)" != "MERGED" ]]; then
