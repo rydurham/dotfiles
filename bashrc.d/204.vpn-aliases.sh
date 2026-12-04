@@ -6,7 +6,7 @@ gatsby() {
         if [[ $existing == *"gatsby"* ]]; then
             echo "It's there!"
         else
-            openvpn3 config-import --config ~/.config/openvpn/ryan.durham.fbg.sopr6i.ovpn --name gatsby
+            openvpn3 config-import --config ~/.config/openvpn/ryan.durham.fbg.sopr6i.ovpn --name gatsby --persistent
         fi
     fi
     if [ "$1" == "start" ]
