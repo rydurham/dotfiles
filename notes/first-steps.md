@@ -20,5 +20,5 @@
 - Install Todoist
 - Install Slack
 - Install FileZilla
-- OpenVPN & Config file
+- OpenVPN & Config file (see openvpn-dns.md)
 - TinkerWell?
