@@ -3,42 +3,6 @@ alias dce='docker compose exec'
 alias dcr='docker compose run --rm'
 alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'
 
-node22() {
-    docker run -it --rm -u 1000 -v $(pwd):/src node:22-alpine /bin/sh -c "cd /src; ${*:-sh}"
-}
-
-node20() {
-    docker run -it --rm -u 1000 -v $(pwd):/src node:20-alpine /bin/sh -c "cd /src; ${*:-sh}"
-}
-
-php8.1() {
-    docker run -it --rm \
-        -u 1000 \
-        -e COMPOSER_HOME=/home/www-data/.config/composer \
-        --network=dvbx \
-        -v $(pwd):/var/www \
-        -w /var/www \
-        stagerightlabs/php-test-runner:8.1 /bin/sh -c "${*:-sh}"
-}
-
-php8.2() {
-    docker run -it --rm \
-        -u 1000 \
-        -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
-        -w /var/www \
-        stagerightlabs/php-test-runner:8.2 /bin/sh -c "${*:-sh}"
-}
-
-php8.3() {
-    docker run -it --rm \
-        -u 1000 \
-        -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
-        -w /var/www \
-        stagerightlabs/php-test-runner:8.3 /bin/sh -c "${*:-sh}"
-}
-
 php8.4() {
     docker run -it --rm \
         -u 1000 \
@@ -48,6 +12,23 @@ php8.4() {
         stagerightlabs/php-test-runner:8.4 /bin/sh -c "${*:-sh}"
 }
 
+php8.5() {
+    docker run -it --rm \
+        -u 1000 \
+        -e COMPOSER_HOME=/home/www-data/.config/composer \
+        -v $(pwd):/var/www \
+        -w /var/www \
+        stagerightlabs/php-test-runner:8.5 /bin/sh -c "${*:-sh}"
+}
+
+php8.6() {
+    docker run -it --rm \
+        -u 1000 \
+        -e COMPOSER_HOME=/home/www-data/.config/composer \
+        -v $(pwd):/var/www \
+        -w /var/www \
+        stagerightlabs/php-test-runner:8.6 /bin/sh -c "${*:-sh}"
+}
 
 # Run a project's helper script from its root, defaulting to `ps`
 project_run() {
