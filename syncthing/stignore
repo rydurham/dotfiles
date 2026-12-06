@@ -1,0 +1,10 @@
+firebrand/corelink/cdk/*
+**/node_modules/*
+**/dist/*
+dotfiles/helix/runtime/*
+**/vendor/*
+**/.wrangler/*
+**/.turbo/*
+**/.next/*
+**/__pycache__/*
+**/.DS_Store

@@ -39,6 +39,13 @@ mkdir -p $HOME/.config/lazygit
 rm -f $HOME/.config/lazygit/config.yml
 ln -s $DOTFILES/lazygit/config.yml $HOME/.config/lazygit/config.yml
 
+# Syncthing ignore patterns
+# Link only the file; Syncthing never syncs .stignore itself, so each device needs its own link
+echo "Created symbolic link to Workbench .stignore"
+mkdir -p $HOME/Workbench
+rm -f $HOME/Workbench/.stignore
+ln -s $DOTFILES/syncthing/stignore $HOME/Workbench/.stignore
+
 # Tmux
 echo "Created symbolic link to tmux config"
 rm -rf $HOME/.tmux.conf
