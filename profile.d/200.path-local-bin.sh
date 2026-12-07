@@ -1,10 +1,5 @@
-# initialize $PATH with existing bin directories
-
-PATH="/bin"
-
-if [ -d "$HOME/.local/bin" ] ; then
-    PATH="$HOME/.local/bin:$PATH"
-fi
+# put the standard and personal bin directories at the front of $PATH,
+# keeping any inherited entries. Duplicates are removed by 299.path-dedupe.sh
 
 if [ -d "/sbin" ] ; then
     PATH="/sbin:$PATH"

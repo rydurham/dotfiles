@@ -4,6 +4,9 @@ if [ -d "$HOME/.npm/bin" ] ; then
 fi
 
 # NVM
+# Drop inherited node directories first. nvm replaces one where it sits, which
+# would leave it behind the system directories in nested login shells.
+PATH=$(printf %s "$PATH" | tr : "\n" | grep -v "^$HOME/.nvm/versions/" | paste -sd:)
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
