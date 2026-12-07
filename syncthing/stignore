@@ -1,4 +1,5 @@
 firebrand/corelink/cdk/*
+**/.pnpm-store/*
 **/node_modules/*
 **/dist/*
 dotfiles/helix/runtime/*
