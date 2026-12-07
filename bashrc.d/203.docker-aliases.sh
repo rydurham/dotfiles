@@ -1,7 +1,15 @@
 alias dc='docker compose'
 alias dce='docker compose exec'
 alias dcr='docker compose run --rm'
-alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'
+
+# Use the project's own sail script if it has one, otherwise Laravel's
+sail() {
+    if [ -f sail ]; then
+        sh sail "$@"
+    else
+        sh vendor/bin/sail "$@"
+    fi
+}
 
 php8.4() {
     docker run -it --rm \
