@@ -1,9 +1,5 @@
 #!/bin/bash
 
-
-# Inspired by:
-# https://laracasts.com/series/neovim-as-a-php-ide
-
 # Capture our current working directory
 DOTFILES=$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)
 
@@ -50,12 +46,6 @@ ln -s $DOTFILES/syncthing/stignore $HOME/Workbench/.stignore
 echo "Created symbolic link to tmux config"
 rm -rf $HOME/.tmux.conf
 ln -s $DOTFILES/tmux/tmux.conf $HOME/.tmux.conf
-
-# NeoVim
-echo "Created symbolid link to nvim config"
-rm -rf $HOME/.config/nvim
-ln -s $DOTFILES/nvim $HOME/.config/nvim
-# ln -s /home/ryan/Workbench/laracasts-neovim-lazy/nvim $HOME/.config/nvim
 
 # NVM default packages
 # Installed automatically by `nvm install <version>`

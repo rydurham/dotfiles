@@ -3,7 +3,7 @@
 # Configure Git
 git config --global user.name "Ryan C. Durham"
 git config --global user.email ryan@stagerightlabs.com
-git config --global core.editor "nvim -f"
+git config --global core.editor hx
 git config --global push.default simple
 git config --global push.autoSetupRemote true
 git config --global pull.rebase true

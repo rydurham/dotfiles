@@ -9,8 +9,9 @@ git_purge() {
         echo $BRANCH
 
         # https://stevenharman.net/git-clean-delete-already-merged-branches
-        git checkout $BRANCH
-        git branch --merged $BRANCH | grep -v "\* $BRANCH" | xargs -n 1 git branch -d
+        # Delete nothing unless we actually get onto that branch
+        git switch "$BRANCH" || return
+        git branch --merged "$BRANCH" --format='%(refname:short)' | grep -vxF -- "$BRANCH" | xargs -r -n 1 git branch -d
         git remote prune origin
     else
         echo "No branch specified"

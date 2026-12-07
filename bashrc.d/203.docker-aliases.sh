@@ -1,13 +1,21 @@
 alias dc='docker compose'
 alias dce='docker compose exec'
 alias dcr='docker compose run --rm'
-alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'
+
+# Use the project's own sail script if it has one, otherwise Laravel's
+sail() {
+    if [ -f sail ]; then
+        sh sail "$@"
+    else
+        sh vendor/bin/sail "$@"
+    fi
+}
 
 php8.4() {
     docker run -it --rm \
         -u 1000 \
         -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
+        -v "$(pwd):/var/www" \
         -w /var/www \
         stagerightlabs/php-test-runner:8.4 /bin/sh -c "${*:-sh}"
 }
@@ -16,7 +24,7 @@ php8.5() {
     docker run -it --rm \
         -u 1000 \
         -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
+        -v "$(pwd):/var/www" \
         -w /var/www \
         stagerightlabs/php-test-runner:8.5 /bin/sh -c "${*:-sh}"
 }
@@ -25,7 +33,7 @@ php8.6() {
     docker run -it --rm \
         -u 1000 \
         -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
+        -v "$(pwd):/var/www" \
         -w /var/www \
         stagerightlabs/php-test-runner:8.6 /bin/sh -c "${*:-sh}"
 }
