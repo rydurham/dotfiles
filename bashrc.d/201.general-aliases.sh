@@ -1,5 +1,4 @@
 alias gedit=gnome-text-editor
-alias ld=lazydocker
 alias lg=lazygit
 
 toggleTheme() {

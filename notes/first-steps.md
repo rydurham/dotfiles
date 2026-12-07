@@ -16,7 +16,6 @@
 - Install VSCode
 - Sync VSCode Settings (via GitHub)
 - Git GPG Key
-- Install SublimeText
 - Install Todoist
 - Install Slack
 - Install FileZilla
