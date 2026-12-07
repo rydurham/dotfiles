@@ -15,7 +15,7 @@ php8.4() {
     docker run -it --rm \
         -u 1000 \
         -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
+        -v "$(pwd):/var/www" \
         -w /var/www \
         stagerightlabs/php-test-runner:8.4 /bin/sh -c "${*:-sh}"
 }
@@ -24,7 +24,7 @@ php8.5() {
     docker run -it --rm \
         -u 1000 \
         -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
+        -v "$(pwd):/var/www" \
         -w /var/www \
         stagerightlabs/php-test-runner:8.5 /bin/sh -c "${*:-sh}"
 }
@@ -33,7 +33,7 @@ php8.6() {
     docker run -it --rm \
         -u 1000 \
         -e COMPOSER_HOME=/home/www-data/.config/composer \
-        -v $(pwd):/var/www \
+        -v "$(pwd):/var/www" \
         -w /var/www \
         stagerightlabs/php-test-runner:8.6 /bin/sh -c "${*:-sh}"
 }
