@@ -4,7 +4,7 @@
 - Adjust display settings
 - Avatar
 - Install aliases
-- Install Neovim and Git
+- Install Helix and Git
 - Install Terminal Font
 - Keyboard shortcuts: Files / Window movements
 - Install Terminal and Tmux
