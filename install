@@ -72,6 +72,19 @@ for pair in "personal:$HOME/.claude" "work:$HOME/.claude-fbg"; do
     ln -s "$DOTFILES/claude/settings.$profile.json" "$target"
 done
 
+# Claude Code status line, shared by both config dirs
+for claude_dir in $HOME/.claude $HOME/.claude-fbg; do
+    target=$claude_dir/statusline.sh
+    echo "Created symbolic link to claude statusline in $claude_dir"
+    mkdir -p $claude_dir
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+        echo "  Skipping: $target exists and is not a symlink"
+        continue
+    fi
+    rm -f "$target"
+    ln -s "$DOTFILES/claude/statusline.sh" "$target"
+done
+
 # Claude Code skills
 # Link each skill individually into every Claude config dir; these dirs may also
 # hold skills managed by Claude (e.g. synced/)
