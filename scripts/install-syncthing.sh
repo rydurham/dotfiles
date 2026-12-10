@@ -1,10 +1,7 @@
 #!/bin/bash
 
-# Capture our current working directory
-wd=$( pwd )
-
 # Add the release PGP keys:
-wget -O /usr/share/keyrings/syncthing-archive-keyring.gpg https://syncthing.net/release-key.gpg
+sudo wget -O /usr/share/keyrings/syncthing-archive-keyring.gpg https://syncthing.net/release-key.gpg
 
 # Add the "stable" channel to your APT sources:
 echo "deb [signed-by=/usr/share/keyrings/syncthing-archive-keyring.gpg] https://apt.syncthing.net/ syncthing stable" | sudo tee /etc/apt/sources.list.d/syncthing.list
@@ -13,12 +10,6 @@ echo "deb [signed-by=/usr/share/keyrings/syncthing-archive-keyring.gpg] https://
 sudo apt-get update
 sudo apt-get install syncthing
 
-# Configure systemd service
-if [ ! -d ~/.config/systemd/user ]
-then
-    mkdir -p ~/.config/systemd/user
-fi
-
-cp $wd/syncthing/syncthing.service ~/.config/systemd/user
-systemctl --user enable syncthing.service
-systemctl --user start syncthing.service
+# Enable the systemd user service shipped with the package
+# (/usr/lib/systemd/user/syncthing.service) so it starts at login
+systemctl --user enable --now syncthing.service
