@@ -1,0 +1,18 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash /home/ryan/.claude-fbg/statusline.sh"
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true,
+    "php-lsp@claude-plugins-official": true
+  },
+  "effortLevel": "medium",
+  "plansDirectory": "/home/ryan/Markdown",
+  "theme": "auto"
+}

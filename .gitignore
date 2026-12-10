@@ -1,2 +1,3 @@
 *.log
 helix/runtime/*
+claude/*.local.json
