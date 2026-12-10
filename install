@@ -54,6 +54,37 @@ mkdir -p $HOME/.nvm
 rm -f $HOME/.nvm/default-packages
 ln -s $DOTFILES/nvm/default-packages $HOME/.nvm/default-packages
 
+# Claude Code settings
+# Link only the file; each config dir holds a lot of state Claude manages itself.
+# autoMode lives in git-ignored claude/automode.*.local.json, passed with --settings
+# by the aliases in bashrc.d/206.claude-aliases.sh
+for pair in "personal:$HOME/.claude" "work:$HOME/.claude-fbg"; do
+    profile=${pair%%:*}
+    claude_dir=${pair#*:}
+    target=$claude_dir/settings.json
+    echo "Created symbolic link to claude $profile settings in $claude_dir"
+    mkdir -p $claude_dir
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+        echo "  Skipping: $target exists and is not a symlink"
+        continue
+    fi
+    rm -f "$target"
+    ln -s "$DOTFILES/claude/settings.$profile.json" "$target"
+done
+
+# Claude Code status line, shared by both config dirs
+for claude_dir in $HOME/.claude $HOME/.claude-fbg; do
+    target=$claude_dir/statusline.sh
+    echo "Created symbolic link to claude statusline in $claude_dir"
+    mkdir -p $claude_dir
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+        echo "  Skipping: $target exists and is not a symlink"
+        continue
+    fi
+    rm -f "$target"
+    ln -s "$DOTFILES/claude/statusline.sh" "$target"
+done
+
 # Claude Code skills
 # Link each skill individually into every Claude config dir; these dirs may also
 # hold skills managed by Claude (e.g. synced/)
