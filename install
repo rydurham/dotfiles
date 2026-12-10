@@ -35,6 +35,13 @@ mkdir -p $HOME/.config/lazygit
 rm -f $HOME/.config/lazygit/config.yml
 ln -s $DOTFILES/lazygit/config.yml $HOME/.config/lazygit/config.yml
 
+# Zed keymap
+# Link only the file; settings.json and themes/ stay local to each machine
+echo "Created symbolic link to zed keymap"
+mkdir -p $HOME/.config/zed
+rm -f $HOME/.config/zed/keymap.json
+ln -s $DOTFILES/zed/keymap.json $HOME/.config/zed/keymap.json
+
 # Syncthing ignore patterns
 # Link only the file; Syncthing never syncs .stignore itself, so each device needs its own link
 echo "Created symbolic link to Workbench .stignore"
