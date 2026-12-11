@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Launch (or re-attach to) the 'ember' tmux session.
+# Override the project directory with EMBER_DIR and the notes directory
+# with EMBER_NOTES_DIR.
+
+SESSION="ember"
+DIR="${EMBER_DIR:-$HOME/Workbench/firebrand/ember}"
+NOTES_DIR="${EMBER_NOTES_DIR:-$HOME/Markdown/ember}"
+
+if ! command -v tmux >/dev/null 2>&1; then
+    echo "tmux is not installed" >&2
+    exit 1
+fi
+
+if [ ! -d "$DIR" ]; then
+    echo "Project directory not found: $DIR" >&2
+    exit 1
+fi
+
+if ! tmux has-session -t "=$SESSION" 2>/dev/null; then
+    # Commands go through send-keys so they run in the interactive shell,
+    # which has the shannon alias loaded (claude with the ~/.claude-fbg profile).
+
+    # Window 1: claude on the left, leaf on the right
+    tmux new-session -d -s "$SESSION" -n claude -c "$DIR"
+    claude_pane=$(tmux display-message -p -t "$SESSION:claude" '#{pane_id}')
+    leaf_pane=$(tmux split-window -h -t "$claude_pane" -c "$NOTES_DIR" -P -F '#{pane_id}')
+    tmux select-pane -t "$claude_pane" -T claude
+    tmux select-pane -t "$leaf_pane" -T leaf
+    tmux send-keys -t "$claude_pane" "shannon" Enter
+    tmux send-keys -t "$leaf_pane" "leaf $NOTES_DIR" Enter
+    tmux select-pane -t "$claude_pane"
+
+    # Window 2: lazygit
+    git_pane=$(tmux new-window -t "$SESSION" -n git -c "$DIR" -P -F '#{pane_id}')
+    tmux select-pane -t "$git_pane" -T lazygit
+    tmux send-keys -t "$git_pane" "lazygit" Enter
+
+    # Window 3: pnpm, left at a prompt so nothing starts automatically
+    pnpm_pane=$(tmux new-window -t "$SESSION" -n pnpm -c "$DIR" -P -F '#{pane_id}')
+    tmux select-pane -t "$pnpm_pane" -T pnpm
+
+    tmux select-window -t "$SESSION:claude"
+fi
+
+if [ -n "${TMUX:-}" ]; then
+    tmux switch-client -t "=$SESSION"
+else
+    tmux attach-session -t "=$SESSION"
+fi

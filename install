@@ -59,6 +59,16 @@ echo "Created symbolic link to tmux config"
 rm -rf $HOME/.tmux.conf
 ln -s $DOTFILES/tmux/tmux.conf $HOME/.tmux.conf
 
+# Tmux session launchers
+echo "Created symbolic link to ember-dev"
+mkdir -p $HOME/.local/bin
+rm -f $HOME/.local/bin/ember-dev
+ln -s $DOTFILES/tmux/ember-dev $HOME/.local/bin/ember-dev
+
+echo "Created symbolic link to forge-dev"
+rm -f $HOME/.local/bin/forge-dev
+ln -s $DOTFILES/tmux/forge-dev $HOME/.local/bin/forge-dev
+
 # NVM default packages
 # Installed automatically by `nvm install <version>`
 echo "Created symbolic link to nvm default-packages"
