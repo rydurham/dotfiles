@@ -23,10 +23,16 @@ npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
 # itself, so register with the CLI rather than linking a file. The personal
 # profile uses the default (~/.claude.json); work sets CLAUDE_CONFIG_DIR (see
 # bashrc.d/206.claude-aliases.sh). Remove first so a re-run updates the version.
+#
+# Headless, so no window opens; screenshots still work. Snapshots, logs and
+# screenshots go to one cache folder instead of .playwright-mcp/ in each repo.
+OUTPUT_DIR="$HOME/.cache/playwright-mcp"
+
 register() {
     claude mcp remove --scope user playwright > /dev/null 2>&1 || true
     claude mcp add --scope user playwright -- \
-        npx -y "@playwright/mcp@$MCP_VERSION" --browser chromium
+        npx -y "@playwright/mcp@$MCP_VERSION" --browser chromium --headless \
+        --output-dir "$OUTPUT_DIR"
 }
 
 echo "Registering Playwright MCP for the personal profile"
