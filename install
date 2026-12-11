@@ -13,6 +13,11 @@ echo "Created symbolic link to .bashrc"
 rm $HOME/.bashrc
 ln -s $DOTFILES/.bashrc $HOME/.bashrc
 
+# Git global config
+# Sets identity and defaults with `git config --global`; safe to re-run
+echo "Configured global git settings"
+bash $DOTFILES/scripts/git/configure-git-global.sh
+
 # Alacritty config
 echo "Created symbolic link to alacritty config"
 rm -rf $HOME/.config/alacritty
