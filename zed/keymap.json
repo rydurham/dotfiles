@@ -1,0 +1,130 @@
+// Zed keymap
+//
+// For information on binding keys, see the Zed
+// documentation: https://zed.dev/docs/key-bindings
+//
+// To see the default key bindings run `zed: open default keymap`
+// from the command palette.
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      // "shift shift": "file_finder::Toggle"
+    },
+  },
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      // "j k": "vim::NormalBefore"
+    },
+  },
+  {
+    "context": "Editor && edit_prediction && edit_prediction_mode == eager && !showing_completions",
+    "bindings": {
+      "ctrl-tab": "editor::AcceptEditPrediction"
+    }
+  },
+  {
+    "context": "Editor && edit_prediction && edit_prediction_mode == eager && !showing_completions",
+    "unbind": {
+      "tab": "editor::AcceptEditPrediction"
+    }
+  },
+  {
+    "context": "Editor && edit_prediction",
+    "bindings": {
+      "ctrl-tab": "editor::AcceptEditPrediction"
+    }
+  },
+  {
+    "context": "Editor && edit_prediction",
+    "unbind": {
+      "alt-tab": "editor::AcceptEditPrediction"
+    }
+  },
+  {
+    "context": "Workspace",
+    "unbind": {
+      "ctrl-shift-d": "debug_panel::ToggleFocus"
+    }
+  },
+  {
+    "context": "AcpThread > Editor",
+    "unbind": {
+      "ctrl-shift-d": "git::Diff"
+    }
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "ctrl-shift-d": "editor::DuplicateLineDown"
+    }
+  },
+  {
+    "context": "Editor",
+    "unbind": {
+      "ctrl-alt-shift-down": "editor::DuplicateLineDown"
+    }
+  },
+
+  // Ported from VS Code keybindings
+  // Panels, terminal and pane navigation
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-k ctrl-e": "project_panel::ToggleFocus",
+      "ctrl-k ctrl-t": "project_panel::ToggleFocus",
+      "ctrl-k ctrl-g": "git_panel::ToggleFocus",
+      "ctrl-k ctrl-d": "debug_panel::ToggleFocus",
+      "ctrl-k ctrl-x": "zed::Extensions",
+      "ctrl-t": "terminal_panel::Toggle",
+      "alt-n": "pane::SplitRight",
+      "alt-h": "workspace::ActivatePaneLeft",
+      "alt-l": "workspace::ActivatePaneRight",
+      "alt-w": "pane::JoinAll"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "alt-w": "pane::CloseActiveItem"
+    }
+  },
+  // Editing
+  {
+    "context": "Editor",
+    "bindings": {
+      "alt-up": ["editor::AddSelectionAbove", { "skip_soft_wrap": true }],
+      "alt-down": ["editor::AddSelectionBelow", { "skip_soft_wrap": true }],
+      "alt-k": "editor::MoveLineUp",
+      "alt-j": "editor::MoveLineDown",
+      "ctrl-j": "editor::JoinLines",
+      "ctrl-shift-l": "editor::SplitSelectionIntoLines",
+      "ctrl-k ctrl-s": "git::StageAndNext",
+      "ctrl-k ctrl-u": "git::UnstageAndNext"
+    }
+  },
+  {
+    "context": "Editor",
+    "unbind": {
+      "ctrl-k ctrl-d": ["editor::SelectNext", { "replace_newest": true }]
+    }
+  },
+  // Free alt-j/k/l for line moves and pane navigation (ctrl-tab accepts predictions)
+  {
+    "context": "Editor && edit_prediction",
+    "unbind": {
+      "alt-l": "editor::AcceptEditPrediction",
+      "alt-k": "editor::AcceptNextWordEditPrediction",
+      "alt-j": "editor::AcceptNextLineEditPrediction"
+    }
+  },
+  // File explorer
+  {
+    "context": "ProjectPanel",
+    "bindings": {
+      "ctrl-shift-n": "project_panel::NewDirectory",
+      "ctrl-k ctrl-f": "project_panel::CollapseAllEntries"
+    }
+  }
+]
