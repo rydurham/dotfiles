@@ -1,8 +1,9 @@
+// dotfiles is a git repo; sync it with git pull, not Syncthing (avoids sync-conflict files)
+dotfiles
 firebrand/corelink/cdk/*
 **/.pnpm-store/*
 **/node_modules/*
 **/dist/*
-dotfiles/helix/runtime/*
 **/vendor/*
 **/.wrangler/*
 **/.turbo/*
