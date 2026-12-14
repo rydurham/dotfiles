@@ -11,8 +11,42 @@ git_purge() {
         # https://stevenharman.net/git-clean-delete-already-merged-branches
         # Delete nothing unless we actually get onto that branch
         git switch "$BRANCH" || return
-        git branch --merged "$BRANCH" --format='%(refname:short)' | grep -vxF -- "$BRANCH" | xargs -r -n 1 git branch -d
-        git remote prune origin
+
+        # Bring the branch up to date, so that recent merges are visible
+        git fetch --prune origin
+        git merge --ff-only '@{upstream}'
+
+        local branch base squashed reply
+        local candidates=()
+        while read -r branch; do
+            case "$branch" in
+                "$BRANCH"|main|master) continue ;;
+            esac
+
+            if git merge-base --is-ancestor "refs/heads/$branch" HEAD; then
+                git branch -d "$branch"
+                continue
+            fi
+
+            # A squash merge leaves the branch looking unmerged. Squash it into a
+            # temporary commit and ask whether that change is already here.
+            base=$(git merge-base HEAD "refs/heads/$branch") || continue
+            squashed=$(git commit-tree "refs/heads/$branch^{tree}" -p "$base" -m squash) || continue
+            if [[ $(git cherry HEAD "$squashed") == -* ]]; then
+                candidates+=("$branch")
+            fi
+        done < <(git for-each-ref refs/heads --format='%(refname:lstrip=2)')
+
+        # The match is not proof of a merge, so ask before forcing the delete
+        if [ ${#candidates[@]} -gt 0 ]; then
+            echo "These branches look squash-merged into $BRANCH:"
+            printf '  %s\n' "${candidates[@]}"
+            read -r -n 1 -p "Delete them? [y/N] " reply
+            echo
+            if [[ $reply == [yY] ]]; then
+                git branch -D "${candidates[@]}"
+            fi
+        fi
     else
         echo "No branch specified"
     fi
