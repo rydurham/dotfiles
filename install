@@ -69,6 +69,10 @@ echo "Created symbolic link to forge-dev"
 rm -f $HOME/.local/bin/forge-dev
 ln -s $DOTFILES/tmux/forge-dev $HOME/.local/bin/forge-dev
 
+echo "Created symbolic link to demo-dev"
+rm -f $HOME/.local/bin/demo-dev
+ln -s $DOTFILES/tmux/demo-dev $HOME/.local/bin/demo-dev
+
 # NVM default packages
 # Installed automatically by `nvm install <version>`
 echo "Created symbolic link to nvm default-packages"
