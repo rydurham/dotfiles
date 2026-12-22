@@ -81,6 +81,10 @@ echo "Created symbolic link to status-dev"
 rm -f $HOME/.local/bin/status-dev
 ln -s $DOTFILES/tmux/status-dev $HOME/.local/bin/status-dev
 
+echo "Created symbolic link to donna-dev"
+rm -f $HOME/.local/bin/donna-dev
+ln -s $DOTFILES/tmux/donna-dev $HOME/.local/bin/donna-dev
+
 # NVM default packages
 # Installed automatically by `nvm install <version>`
 echo "Created symbolic link to nvm default-packages"
