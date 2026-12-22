@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Run inside a tmux popup: show what needs attention, then leave a shell open
-# to act on it. Ctrl-D closes the popup. Bound to Prefix a and Prefix A.
+# to act on it. Escape, q or Ctrl-D closes the popup. Bound to Prefix a and Prefix A.
 #
 #   donna-popup        the installed donna, with real data
 #   donna-popup --dev  a fresh build of DONNA_DIR, with invented data
@@ -13,12 +13,21 @@ set -euo pipefail
 export DONNA_DIR="${DONNA_DIR:-$HOME/Workbench/donna}"
 export DONNA_SANDBOX="${DONNA_SANDBOX:-$HOME/.cache/donna-sandbox}"
 
+# Escape also starts the arrow and Alt keys, so readline waits this many
+# milliseconds for the rest of one before it closes the popup.
+export DONNA_POPUP_KEYS='
+bind "set keyseq-timeout 50"
+bind -x "\"\e\": exit"
+alias q=exit
+'
+
 case "${1:-}" in
     "")
         # A DONNA_HOME left in the tmux environment must not replace the real data.
         unset DONNA_HOME
         exec bash --rcfile <(cat <<'RC'
 source ~/.bashrc
+eval "$DONNA_POPUP_KEYS"
 donna
 RC
         )
@@ -28,6 +37,7 @@ RC
         export DONNA_HOME="$DONNA_SANDBOX"
         exec bash --rcfile <(cat <<'RC'
 source ~/.bashrc
+eval "$DONNA_POPUP_KEYS"
 PATH="$DONNA_DIR/target/debug:$PATH"
 reset() {
     cargo run --quiet --manifest-path "$DONNA_DIR/Cargo.toml" \
