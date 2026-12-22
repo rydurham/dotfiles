@@ -31,7 +31,10 @@ git_purge() {
             # A squash merge leaves the branch looking unmerged. Squash it into a
             # temporary commit and ask whether that change is already here.
             base=$(git merge-base HEAD "refs/heads/$branch") || continue
-            squashed=$(git commit-tree "refs/heads/$branch^{tree}" -p "$base" -m squash) || continue
+            # The placeholder identity covers repos where git has none configured
+            squashed=$(GIT_AUTHOR_NAME=purge GIT_AUTHOR_EMAIL=purge@localhost \
+                GIT_COMMITTER_NAME=purge GIT_COMMITTER_EMAIL=purge@localhost \
+                git commit-tree "refs/heads/$branch^{tree}" -p "$base" -m squash) || continue
             if [[ $(git cherry HEAD "$squashed") == -* ]]; then
                 candidates+=("$branch")
             fi
