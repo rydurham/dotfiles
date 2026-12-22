@@ -19,6 +19,28 @@ PLAYWRIGHT_VERSION=$(npm view "@playwright/mcp@$MCP_VERSION" dependencies.playwr
 # Chromium plus the system libraries it needs (asks for sudo)
 npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
 
+# Ubuntu 23.10+ blocks unprivileged user namespaces (which Chrome's sandbox
+# needs) for any binary without an AppArmor profile granting "userns". The
+# system Chrome has one; Playwright's copy under ~/.cache does not, so agents
+# end up passing --no-sandbox. Grant userns to just those binaries instead.
+APPARMOR_PROFILE=/etc/apparmor.d/playwright-chromium
+if [ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2> /dev/null || echo 0)" = "1" ]; then
+    echo "Installing AppArmor profile so Playwright's Chromium can sandbox"
+    sudo tee "$APPARMOR_PROFILE" > /dev/null << PROFILE
+abi <abi/4.0>,
+include <tunables/global>
+
+profile playwright-chromium $HOME/.cache/ms-playwright/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+  userns,
+}
+
+profile playwright-chromium-headless $HOME/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell flags=(unconfined) {
+  userns,
+}
+PROFILE
+    sudo apparmor_parser -r "$APPARMOR_PROFILE"
+fi
+
 # MCP servers live in each profile's .claude.json, which Claude Code manages
 # itself, so register with the CLI rather than linking a file. The personal
 # profile uses the default (~/.claude.json); work sets CLAUDE_CONFIG_DIR (see
