@@ -38,9 +38,9 @@ if ! tmux has-session -t "=$SESSION" 2>/dev/null; then
     tmux select-pane -t "$git_pane" -T lazygit
     tmux send-keys -t "$git_pane" "lazygit" Enter
 
-    # Window 3: pnpm, left at a prompt so nothing starts automatically
-    pnpm_pane=$(tmux new-window -t "$SESSION" -n pnpm -c "$DIR" -P -F '#{pane_id}')
-    tmux select-pane -t "$pnpm_pane" -T pnpm
+    # Window 3: npm, left at a prompt so nothing starts automatically
+    npm_pane=$(tmux new-window -t "$SESSION" -n npm -c "$DIR" -P -F '#{pane_id}')
+    tmux select-pane -t "$npm_pane" -T npm
 
     tmux select-window -t "$SESSION:claude"
 fi

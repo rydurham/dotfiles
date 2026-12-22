@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Launch (or re-attach to) the 'fps' tmux session.
+# One window per repo, each with claude on the left and leaf on the right,
+# followed by a lazygit window for that repo.
+# Leaf opens FPS_NOTES_DIR (default ~/Markdown/fps-rosetta) for the fps and
+# rosetta-etl windows, ~/Markdown/<window name> for others if it exists, else ~/Markdown.
+# Override the repo directories with FPS_DIR, ROSETTA_ETL_DIR and XSD_DIFF_DIR.
+
+SESSION="fps"
+FPS_DIR="${FPS_DIR:-$HOME/Workbench/firebrand/fps}"
+ROSETTA_ETL_DIR="${ROSETTA_ETL_DIR:-$HOME/Workbench/firebrand/rosetta-etl}"
+XSD_DIFF_DIR="${XSD_DIFF_DIR:-$HOME/Workbench/firebrand/xsd-diff}"
+FPS_NOTES_DIR="${FPS_NOTES_DIR:-$HOME/Markdown/fps-rosetta}"
+
+if ! command -v tmux >/dev/null 2>&1; then
+    echo "tmux is not installed" >&2
+    exit 1
+fi
+
+for dir in "$FPS_DIR" "$ROSETTA_ETL_DIR" "$XSD_DIFF_DIR"; do
+    if [ ! -d "$dir" ]; then
+        echo "Project directory not found: $dir" >&2
+        exit 1
+    fi
+done
+
+# Create a window with claude on the left and leaf on the right, then a lazygit window.
+# Commands go through send-keys so they run in the interactive shell,
+# which has the shannon alias loaded (claude with the ~/.claude-fbg profile).
+add_repo_window() {
+    local name="$1" dir="$2" first="${3:-}" notes_dir claude_pane leaf_pane git_pane
+    case "$name" in
+        fps|rosetta-etl) notes_dir="$FPS_NOTES_DIR" ;;
+        *) notes_dir="$HOME/Markdown/$name" ;;
+    esac
+    [ -d "$notes_dir" ] || notes_dir="$HOME/Markdown"
+    if [ -n "$first" ]; then
+        tmux new-session -d -s "$SESSION" -n "$name" -c "$dir"
+    else
+        tmux new-window -t "$SESSION" -n "$name" -c "$dir"
+    fi
+    claude_pane=$(tmux display-message -p -t "$SESSION:$name" '#{pane_id}')
+    leaf_pane=$(tmux split-window -h -t "$claude_pane" -c "$notes_dir" -P -F '#{pane_id}')
+    tmux select-pane -t "$claude_pane" -T claude
+    tmux select-pane -t "$leaf_pane" -T leaf
+    tmux send-keys -t "$claude_pane" "shannon" Enter
+    tmux send-keys -t "$leaf_pane" "leaf $notes_dir" Enter
+    tmux select-pane -t "$claude_pane"
+
+    # Lazygit window for the same repo
+    git_pane=$(tmux new-window -t "$SESSION" -n "$name-git" -c "$dir" -P -F '#{pane_id}')
+    tmux select-pane -t "$git_pane" -T lazygit
+    tmux send-keys -t "$git_pane" "lazygit" Enter
+}
+
+if ! tmux has-session -t "=$SESSION" 2>/dev/null; then
+    add_repo_window fps "$FPS_DIR" first
+    add_repo_window rosetta-etl "$ROSETTA_ETL_DIR"
+    add_repo_window xsd-diff "$XSD_DIFF_DIR"
+
+    tmux select-window -t "$SESSION:fps"
+fi
+
+if [ -n "${TMUX:-}" ]; then
+    tmux switch-client -t "=$SESSION"
+else
+    tmux attach-session -t "=$SESSION"
+fi
