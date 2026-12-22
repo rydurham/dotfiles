@@ -21,7 +21,6 @@ Edit an existing plan in place so it stays accurate and executable. Follow the s
 - **Open Questions:** when one is answered, fold the answer into the affected steps or Approach, then remove the question. Never renumber questions; this might break external expectations.
 - **Steps:** after any insert, removal, or reorder, renumber all steps so they are whole integers with no letter or fractional suffixes. Fix every reference to a step number elsewhere in the plan. Steps should always be listed in implementation order.
 - **Scope changes:** move newly out-of-scope work to Out of Scope instead of silently deleting it. Pull items from Out of Scope into Steps only when the user says so.
-- **Deployment Plan:** The strategy for releasing the code to production; order of operations and other rollout concerns.
 - **Drift:** if the code has diverged from the plan (steps done differently, files renamed), update the plan to describe what is true now, and tell the user what changed.
 - Don't rewrite the Approach because of a minor step change. Revise it only when the design itself changed, and say why.
 - I will probably make edits as well, don't be surprised if the disk content is different from your memory.
