@@ -24,5 +24,10 @@
   },
   "effortLevel": "medium",
   "plansDirectory": "/home/ryan/Markdown",
-  "theme": "auto"
+  "theme": "auto",
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 250000
+    }
+  }
 }
