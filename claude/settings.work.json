@@ -10,9 +10,23 @@
   },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
-    "php-lsp@claude-plugins-official": true
+    "php-lsp@claude-plugins-official": true,
+    "ember-kit@ember-sales-marketing": true
+  },
+  "extraKnownMarketplaces": {
+    "ember-sales-marketing": {
+      "source": {
+        "source": "github",
+        "repo": "FirebrandTech/ember-sales-marketing"
+      }
+    }
   },
   "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 250000
+    }
+  },
   "plansDirectory": "/home/ryan/Markdown",
   "theme": "auto"
 }
