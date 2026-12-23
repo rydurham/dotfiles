@@ -8,6 +8,7 @@ set -euo pipefail
 #   donna-popup --dev  a fresh build of DONNA_DIR, with invented data
 #
 # The invented data is kept between popups. Run `reset` in the popup to renew it.
+# The popup says so when the code that makes the data has changed since.
 # Override the checkout and the sandbox with DONNA_DIR and DONNA_SANDBOX.
 
 export DONNA_DIR="${DONNA_DIR:-$HOME/Workbench/donna}"
@@ -39,14 +40,22 @@ RC
 source ~/.bashrc
 eval "$DONNA_POPUP_KEYS"
 PATH="$DONNA_DIR/target/debug:$PATH"
+# Compare contents, not dates: switching branches changes the dates.
+fixtures_id() {
+    cat "$DONNA_DIR"/src/fixtures/*.rs "$DONNA_DIR/examples/sandbox.rs" | sha1sum
+}
 reset() {
     cargo run --quiet --manifest-path "$DONNA_DIR/Cargo.toml" \
-        --example sandbox --features fixtures -- "$DONNA_SANDBOX" >/dev/null
+        --example sandbox --features fixtures -- "$DONNA_SANDBOX" >/dev/null &&
+        fixtures_id >"$DONNA_SANDBOX/.fixtures-id"
 }
 # After a failed build, stay in the shell with the errors on screen.
 if cargo build --quiet --manifest-path "$DONNA_DIR/Cargo.toml" &&
     { [ -f "$DONNA_SANDBOX/donna.db" ] || reset; }; then
     donna
+    if [ "$(fixtures_id)" != "$(cat "$DONNA_SANDBOX/.fixtures-id" 2>/dev/null)" ]; then
+        printf '\n\e[33mThe invented tasks are out of date. Run `reset` to renew them.\e[0m\n'
+    fi
 fi
 RC
         )
