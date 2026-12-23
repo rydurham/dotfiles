@@ -42,6 +42,11 @@ if ! tmux has-session -t "=$SESSION" 2>/dev/null; then
     cargo_pane=$(tmux new-window -t "=$SESSION:" -n cargo -c "$DIR" -P -F '#{pane_id}')
     tmux select-pane -t "$cargo_pane" -T cargo
 
+    # Window 4: leaf on the project docs
+    docs_pane=$(tmux new-window -t "=$SESSION:" -n docs -c "$DIR/docs" -P -F '#{pane_id}')
+    tmux select-pane -t "$docs_pane" -T leaf
+    tmux send-keys -t "$docs_pane" "leaf $DIR/docs" Enter
+
     tmux select-window -t "=$SESSION:claude"
 fi
 
