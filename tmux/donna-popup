@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run inside a tmux popup: show what needs attention, then leave a shell open
-# to act on it. Escape, q or Ctrl-D closes the popup. Bound to Prefix a and Prefix A.
+# Show what needs attention, then leave a shell open to act on it. Escape, q or
+# Ctrl-D closes it. Prefix a and Prefix A run it in a floating pane.
 #
 #   donna-popup        the installed donna, with real data
 #   donna-popup --dev  a fresh build of DONNA_DIR, with invented data
