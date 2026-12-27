@@ -9,3 +9,4 @@ dotfiles/helix/runtime/*
 **/.next/*
 **/__pycache__/*
 **/.DS_Store
+/firebrand/cloud-docker/sql/data
