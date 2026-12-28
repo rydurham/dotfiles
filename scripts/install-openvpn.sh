@@ -1,9 +1,8 @@
 #!/bin/bash
 
-# https://launchpad.net/~djpig/+archive/ubuntu/openvpn
-sudo add-apt-repository ppa:djpig/openvpn
+# Ubuntu's universe repo packages OpenVPN 3 Linux as openvpn3-client
 sudo apt update
-sudo apt install openvpn3
+sudo apt install openvpn3-client
 
 # Without this, DNS servers pushed by the VPN are not applied
 # See notes/openvpn-dns.md
