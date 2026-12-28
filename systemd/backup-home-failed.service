@@ -1,0 +1,7 @@
+[Unit]
+Description=Report a failed home backup
+
+[Service]
+Type=oneshot
+# busctl rather than notify-send, which is not installed by default
+ExecStart=busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify susssasa{sv}i backup-home 0 dialog-error "Home backup failed" "journalctl --user -u backup-home" 0 0 0

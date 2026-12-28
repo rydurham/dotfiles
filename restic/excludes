@@ -1,0 +1,12 @@
+# Paths left out of the scheduled /home backup. restic expands $HOME.
+$HOME/.cache
+$HOME/.npm
+$HOME/.local/share/flatpak
+$HOME/.local/share/pnpm
+# Dated attic folders hold leftovers awaiting deletion
+$HOME/.attic/20*
+node_modules
+target
+vendor
+.next
+steamapps
