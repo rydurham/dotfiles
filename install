@@ -153,5 +153,16 @@ for extension in $DOTFILES/desktop/nautilus-extensions/*.py; do
     ln -s "$extension" "$HOME/.local/share/nautilus-python/extensions/$name"
 done
 
+# Daily restic backup of $HOME to the NAS
+# Needs the NAS mount and ~/.config/restic/password; see scripts/backup-home.sh
+echo "Created symbolic links to backup-home units"
+mkdir -p $HOME/.config/systemd/user
+for unit in backup-home.service backup-home.timer backup-home-failed.service; do
+    rm -f $HOME/.config/systemd/user/$unit
+    ln -s $DOTFILES/systemd/$unit $HOME/.config/systemd/user/$unit
+done
+systemctl --user daemon-reload
+systemctl --user enable --now backup-home.timer
+
 # Add profile and bashrc updates to the current terminal session
 source ~/.bashrc
