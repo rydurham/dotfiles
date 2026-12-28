@@ -1,0 +1,9 @@
+{
+    (
+        modifiers: [
+            Super,
+        ],
+        key: "v",
+        description: Some("Toggle theme"),
+    ): Spawn("$HOME/.local/bin/toggle-theme"),
+}

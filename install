@@ -85,6 +85,12 @@ echo "Created symbolic link to donna-dev"
 rm -f $HOME/.local/bin/donna-dev
 ln -s $DOTFILES/tmux/donna-dev $HOME/.local/bin/donna-dev
 
+# Theme toggle
+echo "Created symbolic link to toggle-theme"
+mkdir -p $HOME/.local/bin
+rm -f $HOME/.local/bin/toggle-theme
+ln -s $DOTFILES/scripts/toggle-theme.sh $HOME/.local/bin/toggle-theme
+
 # NVM default packages
 # Installed automatically by `nvm install <version>`
 echo "Created symbolic link to nvm default-packages"
